@@ -3,6 +3,9 @@ using System;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
+#if UNITY_6000_5_OR_NEWER
+using UnityEngine.Assemblies;
+#endif
 
 namespace Packages.Rider.Editor.UnitTesting
 {
@@ -88,11 +91,19 @@ namespace Packages.Rider.Editor.UnitTesting
           {
             if (PluginSettings.SelectedLoggingLevel >= LoggingLevel.TRACE) 
               Debug.Log($"Rider Test Runner: loading assembly from {dependency}");
+#if UNITY_6000_5_OR_NEWER
+            CurrentAssemblies.LoadFromPath(dependency);
+#else
             Assembly.LoadFrom(dependency);
+#endif
           }
         if (PluginSettings.SelectedLoggingLevel >= LoggingLevel.TRACE)
           Debug.Log($"Rider Test Runner: loading assembly from {m_HandlerCodeBase}");
+#if UNITY_6000_5_OR_NEWER
+        var assembly = CurrentAssemblies.LoadFromPath(m_HandlerCodeBase);
+#else
         var assembly = Assembly.LoadFrom(m_HandlerCodeBase);
+#endif
         var type = assembly.GetType(m_HandlerTypeName);
         if (type == null)
         {

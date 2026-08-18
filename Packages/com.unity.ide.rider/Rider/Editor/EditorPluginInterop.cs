@@ -4,6 +4,10 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using UnityEditor.Build.Reporting;
+#if UNITY_6000_5_OR_NEWER
+using UnityEngine;
+using UnityEngine.Assemblies;
+#endif
 using Debug = UnityEngine.Debug;
 
 namespace Packages.Rider.Editor
@@ -23,7 +27,11 @@ namespace Packages.Rider.Editor
       {
         if (ourEditorPluginAssembly != null)
           return ourEditorPluginAssembly;
+#if UNITY_6000_5_OR_NEWER
+        var assemblies = CurrentAssemblies.GetLoadedAssemblies();
+#else
         var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#endif
         ourEditorPluginAssembly = assemblies.FirstOrDefault(a =>
         {
           try
@@ -117,7 +125,11 @@ namespace Packages.Rider.Editor
     {
       if (assembly == null)
         return false;
+#if UNITY_6000_5_OR_NEWER
+      var location = assembly.GetLoadedAssemblyPath();
+#else
       var location = assembly.Location;
+#endif
       var currentDir = Directory.GetCurrentDirectory();
       return location.StartsWith(currentDir, StringComparison.InvariantCultureIgnoreCase);
     }

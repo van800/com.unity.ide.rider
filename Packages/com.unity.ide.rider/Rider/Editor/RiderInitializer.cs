@@ -5,6 +5,9 @@ using System.Reflection;
 using Packages.Rider.Editor.Util;
 using Rider.Editor.Util;
 using UnityEngine;
+#if UNITY_6000_5_OR_NEWER
+using UnityEngine.Assemblies;
+#endif
 using Debug = UnityEngine.Debug;
 
 namespace Packages.Rider.Editor
@@ -16,7 +19,12 @@ namespace Packages.Rider.Editor
         var assembly = EditorPluginInterop.EditorPluginAssembly;
         if (EditorPluginInterop.EditorPluginIsLoadedFromAssets(assembly))
         {
-          Debug.LogError($"Please delete {assembly.Location}. Unity 2019.2+ loads it directly from Rider installation. To disable this, open Rider's settings, search and uncheck 'Automatically install and update Rider's Unity editor plugin'.");
+#if UNITY_6000_5_OR_NEWER
+          var assemblyPath = assembly.GetLoadedAssemblyPath();
+#else
+          var assemblyPath = assembly.Location;
+#endif
+          Debug.LogError($"Please delete {assemblyPath}. Unity 2019.2+ loads it directly from Rider installation. To disable this, open Rider's settings, search and uncheck 'Automatically install and update Rider's Unity editor plugin'.");
           return;
         }
         
@@ -51,7 +59,11 @@ namespace Packages.Rider.Editor
           if (dllFile.Exists)
           {
             var bytes = File.ReadAllBytes(dllFile.FullName); 
+#if UNITY_6000_5_OR_NEWER
+            assembly = CurrentAssemblies.LoadFromBytes(bytes); // doesn't lock assembly on disk
+#else
             assembly = AppDomain.CurrentDomain.Load(bytes); // doesn't lock assembly on disk
+#endif
             if (PluginSettings.SelectedLoggingLevel >= LoggingLevel.TRACE)
               Debug.Log($"Rider EditorPlugin loaded from {dllFile.FullName}");
           
@@ -91,7 +103,11 @@ namespace Packages.Rider.Editor
           return;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        var assembly = CurrentAssemblies.LoadFromPath(dllFile.FullName);
+#else
         var assembly = AppDomain.CurrentDomain.Load(AssemblyName.GetAssemblyName(dllFile.FullName));
+#endif
         if (PluginSettings.SelectedLoggingLevel >= LoggingLevel.TRACE)
           Debug.Log($"Rider EditorPlugin loaded from {dllFile.FullName}");
 
