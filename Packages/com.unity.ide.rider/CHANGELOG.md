@@ -1,6 +1,6 @@
 # Code Editor Package for Rider
 
-## [3.1.1] - Unreleased
+## [3.1.1] - 2026-11-18
 
 - Switch to the SDK style project format for Unity 6.7+.
 - Skip generating and remove old project files when MSBuild Compilation (Experimental) Unity feature is enabled
