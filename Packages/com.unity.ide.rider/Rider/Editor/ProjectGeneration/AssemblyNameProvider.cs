@@ -64,8 +64,10 @@ namespace Packages.Rider.Editor.ProjectGeneration
 
     private static Assembly[] GetAssembliesByType(AssembliesType type)
     {
+#pragma warning disable CS0618 // GetAssemblies is obsolete; moving to new API is a follow-up
       // This is a very expensive Unity call...
       var compilationPipelineAssemblies = CompilationPipeline.GetAssemblies(type);
+#pragma warning restore CS0618
       var assemblies = new Assembly[compilationPipelineAssemblies.Length];
       var i = 0;
       foreach (var compilationPipelineAssembly in compilationPipelineAssemblies)
@@ -213,8 +215,10 @@ namespace Packages.Rider.Editor.ProjectGeneration
       var key = responseFilePath + ":" + (int) apiCompatibilityLevel;
       if (!m_ResponseFilesCache.TryGetValue(key, out var responseFileData))
       {
+#pragma warning disable CS0618 // GetSystemAssemblyDirectories is obsolete; moving to new API is a follow-up
         var systemReferenceDirectories =
           CompilationPipeline.GetSystemAssemblyDirectories(apiCompatibilityLevel);
+#pragma warning restore CS0618
         responseFileData = CompilationPipeline.ParseResponseFile(
           responseFilePath,
           projectDirectory,
