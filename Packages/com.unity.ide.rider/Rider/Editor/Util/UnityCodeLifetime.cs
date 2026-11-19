@@ -2,6 +2,13 @@ using System.Threading;
 
 namespace Packages.Rider.Editor
 {
+  /// <summary>
+  /// Tracks the lifetime of the currently loaded editor code. Exposes a
+  /// <see cref="System.Threading.CancellationToken"/> that is cancelled when
+  /// Unity is about to unload the current code (assembly reload or domain
+  /// teardown), so background work started from this package can shut down
+  /// cleanly.
+  /// </summary>
   // ReSharper disable once PartialTypeWithSinglePart
   public static partial class UnityCodeLifetime
   {
