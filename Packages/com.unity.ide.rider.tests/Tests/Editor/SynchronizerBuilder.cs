@@ -19,6 +19,8 @@ namespace Packages.Rider.Editor.Tests
 
         IGenerator m_Synchronizer;
         bool m_useSdkStyleProject;
+        // Off by default so generation tests also run when the package is compiled by MSBuild (UUM-162887)
+        bool m_IsMSBuildCompilationPipelineEnabled;
         Mock<IAssemblyNameProvider> m_AssemblyProvider = new Mock<IAssemblyNameProvider>();
         public static string ProjectDirectory = Path.GetFullPath("/FullPath/Example");
 
@@ -56,14 +58,26 @@ namespace Packages.Rider.Editor.Tests
 
         internal IGenerator Build()
         {
-            return m_Synchronizer = m_useSdkStyleProject
+            ProjectGeneration.ProjectGeneration synchronizer = m_useSdkStyleProject
                 ? new SdkStyleProjectGeneration(ProjectDirectory, m_AssemblyProvider.Object, m_FileIoMock, new GUIDProvider())
                 : new LegacyStyleProjectGeneration(ProjectDirectory, m_AssemblyProvider.Object, m_FileIoMock, new GUIDProvider());
+            synchronizer.IsMSBuildCompilationPipelineEnabled = m_IsMSBuildCompilationPipelineEnabled;
+            return m_Synchronizer = synchronizer;
         }
 
         public SynchronizerBuilder WithLegacyStyleProject()
         {
             m_useSdkStyleProject = false;
+            return this;
+        }
+
+        public SynchronizerBuilder WithMSBuildCompilationPipeline(bool enabled = true)
+        {
+            m_IsMSBuildCompilationPipelineEnabled = enabled;
+            if (m_Synchronizer is ProjectGeneration.ProjectGeneration synchronizer)
+            {
+                synchronizer.IsMSBuildCompilationPipelineEnabled = enabled;
+            }
             return this;
         }
 
@@ -75,6 +89,12 @@ namespace Packages.Rider.Editor.Tests
             }
 
             m_FileIoMock.WriteAllText(m_Synchronizer.SolutionFile(), solutionText);
+            return this;
+        }
+
+        public SynchronizerBuilder WithFile(string fileName, string content)
+        {
+            m_FileIoMock.WriteAllText(fileName, content);
             return this;
         }
 

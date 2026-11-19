@@ -11,6 +11,7 @@ namespace Packages.Rider.Editor.Tests
     public class MockFileIO : IFileIO
     {
         Dictionary<string, string> fileToContent = new Dictionary<string, string>();
+        Dictionary<string, int> openReaderCounts = new Dictionary<string, int>();
         public int WriteTimes { get; private set; }
         public int ReadTimes { get; private set; }
         public int ExistTimes { get; private set; }
@@ -23,7 +24,9 @@ namespace Packages.Rider.Editor.Tests
 
         public TextReader GetReader(string path)
         {
-            return new StringReader(fileToContent[path]);
+            var reader = new TrackedStringReader(fileToContent[path], () => --openReaderCounts[path]);
+            openReaderCounts[path] = openReaderCounts.TryGetValue(path, out var count) ? count + 1 : 1;
+            return reader;
         }
 
         public string ReadAllText(string path)
@@ -54,7 +57,35 @@ namespace Packages.Rider.Editor.Tests
                 throw new Exception($"{fileName}: has not been created.");
             }
 
+            // Windows does not allow deleting a file that is still open
+            if (openReaderCounts.TryGetValue(fileName, out var count) && count > 0)
+            {
+                throw new IOException($"{fileName}: is still open for reading.");
+            }
+
             fileToContent.Remove(fileName);
+        }
+
+        class TrackedStringReader : StringReader
+        {
+            readonly Action m_OnClose;
+            bool m_Closed;
+
+            public TrackedStringReader(string content, Action onClose)
+                : base(content)
+            {
+                m_OnClose = onClose;
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (!m_Closed)
+                {
+                    m_Closed = true;
+                    m_OnClose();
+                }
+                base.Dispose(disposing);
+            }
         }
     }
 
@@ -122,6 +153,36 @@ namespace Packages.Rider.Editor.Tests
             var exception = Assert.Throws<Exception>(() => m_FileIo.DeleteFile(fileName));
 
             StringAssert.AreEqualIgnoringCase($"{fileName}: has not been created.", exception.Message);
+        }
+
+        [Test]
+        public void WhenReaderOpen_IfDelete_ExceptionOccurs()
+        {
+            var fileName = "fileName";
+            m_FileIo.WriteAllText(fileName, "content");
+
+            using (m_FileIo.GetReader(fileName))
+            {
+                Assert.Throws<IOException>(() => m_FileIo.DeleteFile(fileName));
+            }
+
+            Assert.IsTrue(m_FileIo.Exists(fileName), "File should still exist after a failed delete");
+        }
+
+        [Test]
+        public void WhenReaderDisposed_ThenDelete_FileDoesNotExist()
+        {
+            var fileName = "fileName";
+            m_FileIo.WriteAllText(fileName, "content");
+
+            using (m_FileIo.GetReader(fileName))
+            using (m_FileIo.GetReader(fileName))
+            {
+                // Only open and dispose the readers
+            }
+            m_FileIo.DeleteFile(fileName);
+
+            Assert.IsFalse(m_FileIo.Exists(fileName), "File should not exist after all readers are disposed and it is deleted");
         }
 
         [Test]
