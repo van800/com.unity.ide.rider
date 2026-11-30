@@ -1,5 +1,9 @@
 # Code Editor Package for Rider
 
+## [3.1.2] - UNRELEASED
+
+- Fix files of local (`file:`) packages outside the Unity project showing as linked files in Rider with SDK-style C# projects (Unity 6.7+).
+
 ## [3.1.1] - 2026-11-18
 
 - Switch to the SDK style project format for Unity 6.7+.
