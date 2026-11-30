@@ -31,6 +31,16 @@ namespace Packages.Rider.Editor.Tests
             m_AssemblyNameProvider.ResetCaches();
         }
 
+        static (string name, string rootNamespace)[] GetCompilationAssemblies(AssembliesType type)
+        {
+#if UNITY_7000_0_OR_NEWER
+            var target = type == AssembliesType.Editor ? ProjectTarget.Editor : ProjectTarget.PlayerWithTestAssemblies;
+            return CompilationPipeline.GetProjects(target).Select(p => (p.name, p.sourceFileRelativePaths.FirstOrDefault() is { } firstSource ? CompilationPipeline.GetAssemblyRootNamespaceFromScriptPath(firstSource) : null)).ToArray();
+#else
+            return CompilationPipeline.GetAssemblies(type).Select(a => (a.name, a.rootNamespace)).ToArray();
+#endif
+        }
+
         [Test]
         public void ProjectNameForDefines1()
         {
@@ -44,7 +54,7 @@ namespace Packages.Rider.Editor.Tests
             {
                 m_AssemblyNameProvider.ToggleProjectGeneration(ProjectGenerationFlag.None);
             }
-            var editorAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
+            var editorAssemblies = GetCompilationAssemblies(AssembliesType.Editor);
             var collectedAssemblies = m_AssemblyNameProvider.GetAllAssemblies();
 
             var names = collectedAssemblies.Select(assembly => assembly.name);
@@ -53,7 +63,7 @@ namespace Packages.Rider.Editor.Tests
             {
                 Assert.That(assembly.outputPath, Is.EqualTo($@"Temp\Bin\Debug\{assembly.name}\"), $"{assembly.name}: had wrong output path: {assembly.outputPath}");
             }
-            foreach (Assembly editorAssembly in editorAssemblies)
+            foreach (var editorAssembly in editorAssemblies)
             {
                 CollectionAssert.Contains(names, editorAssembly.name);
             }
@@ -63,7 +73,7 @@ namespace Packages.Rider.Editor.Tests
         [Test]
         public void EditorAssemblies_WillIncludeRootNamespace()
         {
-            var editorAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
+            var editorAssemblies = GetCompilationAssemblies(AssembliesType.Editor);
             var collectedAssemblies = m_AssemblyNameProvider.GetAllAssemblies();
 
             var editorTestAssembly = editorAssemblies.Single(a => a.name == "Unity.Rider.EditorTests");
@@ -77,11 +87,11 @@ namespace Packages.Rider.Editor.Tests
         [Test]
         public void PlayerAssemblies_AreNotCollected_BeforeToggling()
         {
-            var playerAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.Player);
+            var playerAssemblies = GetCompilationAssemblies(AssembliesType.Player);
 
             var collectedAssemblies = m_AssemblyNameProvider.GetAllAssemblies();
 
-            foreach (Assembly playerAssembly in playerAssemblies)
+            foreach (var playerAssembly in playerAssemblies)
             {
                 Assert.IsFalse(collectedAssemblies.Any(assembly => assembly.name == playerAssembly.name && assembly.outputPath == @"Temp\Bin\Debug\Player\"), $"{playerAssembly.name}: was found in collection.");
             }
@@ -90,13 +100,13 @@ namespace Packages.Rider.Editor.Tests
         [Test]
         public void AllPlayerAssemblies_AreCollected_AfterToggling()
         {
-            var playerAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.Player);
+            var playerAssemblies = GetCompilationAssemblies(AssembliesType.Player);
 
             m_AssemblyNameProvider.ToggleProjectGeneration(ProjectGenerationFlag.PlayerAssemblies);
 
             var collectedAssemblies = m_AssemblyNameProvider.GetAllAssemblies();
 
-            foreach (Assembly playerAssembly in playerAssemblies)
+            foreach (var playerAssembly in playerAssemblies)
             {
                 Assert.IsTrue(collectedAssemblies.Any(assembly => assembly.name == playerAssembly.name && assembly.outputPath == $@"Temp\Bin\Debug\{playerAssembly.name}\Player\"), $"{playerAssembly.name}: was not found in collection.");
             }
