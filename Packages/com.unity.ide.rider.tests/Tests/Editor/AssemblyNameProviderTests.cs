@@ -33,7 +33,7 @@ namespace Packages.Rider.Editor.Tests
 
         static (string name, string rootNamespace)[] GetCompilationAssemblies(AssembliesType type)
         {
-#if UNITY_7000_0_OR_NEWER
+#if UNITY_7000_0_A23_OR_NEWER
             var target = type == AssembliesType.Editor ? ProjectTarget.Editor : ProjectTarget.PlayerWithTestAssemblies;
             return CompilationPipeline.GetProjects(target).Select(p => (p.name, p.sourceFileRelativePaths.FirstOrDefault() is { } firstSource ? CompilationPipeline.GetAssemblyRootNamespaceFromScriptPath(firstSource) : null)).ToArray();
 #else
