@@ -63,7 +63,7 @@ namespace Packages.Rider.Editor.ProjectGeneration
       return m_AllAssemblies;
     }
 
-#if UNITY_7000_0_OR_NEWER
+#if UNITY_7000_0_A23_OR_NEWER
     // Bee's compiler options are project-wide in Unity 7: unsafe code is always enabled, and the language
     // version follows the API compatibility level. LanguageVersion has no public setter.
     static ScriptCompilerOptions GetProjectWideCompilerOptions()
@@ -81,7 +81,7 @@ namespace Packages.Rider.Editor.ProjectGeneration
 
     private static Assembly[] GetAssembliesByType(AssembliesType type)
     {
-#if UNITY_7000_0_OR_NEWER
+#if UNITY_7000_0_A23_OR_NEWER
       // This is a very expensive Unity call...
       var projectTarget = type == AssembliesType.Editor ? ProjectTarget.Editor
         : type == AssembliesType.Player ? ProjectTarget.PlayerWithTestAssemblies
@@ -127,7 +127,9 @@ namespace Packages.Rider.Editor.ProjectGeneration
       return assemblies;
 #else
       // This is a very expensive Unity call...
+#pragma warning disable CS0618 // GetAssemblies is obsolete in Unity 7
       var compilationPipelineAssemblies = CompilationPipeline.GetAssemblies(type);
+#pragma warning restore CS0618
       var assemblies = new Assembly[compilationPipelineAssemblies.Length];
       var i = 0;
       foreach (var compilationPipelineAssembly in compilationPipelineAssemblies)
@@ -276,15 +278,17 @@ namespace Packages.Rider.Editor.ProjectGeneration
       var key = responseFilePath + ":" + (int) apiCompatibilityLevel;
       if (!m_ResponseFilesCache.TryGetValue(key, out var responseFileData))
       {
-#if UNITY_7000_0_OR_NEWER
+#if UNITY_7000_0_A23_OR_NEWER
         var systemReferenceDirectories = GetAllAssemblies()
           .SelectMany(a => a.compiledAssemblyReferences)
           .Select(Path.GetDirectoryName)
           .Distinct()
           .ToArray();
 #else
+#pragma warning disable CS0618 // GetSystemAssemblyDirectories is obsolete in Unity 7
         var systemReferenceDirectories =
           CompilationPipeline.GetSystemAssemblyDirectories(apiCompatibilityLevel);
+#pragma warning restore CS0618
 #endif
         responseFileData = CompilationPipeline.ParseResponseFile(
           responseFilePath,
