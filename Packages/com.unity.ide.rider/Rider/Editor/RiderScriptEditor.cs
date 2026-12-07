@@ -337,6 +337,12 @@ namespace Packages.Rider.Editor
 
     private string GetSolutionFile(string path)
     {
+      if (UnityVersionUtils.MSBuildCompilationPipelineEnabled)
+      {
+        var projectDir = Directory.GetParent(Application.dataPath);
+        return Path.Combine(projectDir.FullName, $"{projectDir.Name}.slnx");
+      }
+      
       if (IsUnityScript(path))
       {
         return Path.Combine(GetBaseUnityDeveloperFolder(), "Projects/CSharp/Unity.CSharpProjects.gen.sln");

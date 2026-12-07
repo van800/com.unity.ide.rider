@@ -4,6 +4,7 @@
 
 - Fix obsolete API warnings for `CompilationPipeline.GetAssemblies` and `CompilationPipeline.GetSystemAssemblyDirectories` on Unity 7 by using `CompilationPipeline.GetProjects` instead.
 - Fix files of local (`file:`) packages outside the Unity project showing as linked files in Rider with SDK-style C# projects (Unity 6.7+).
+- Fix "Open C# project" action for the MSBuild Compilation pipeline.
 
 ## [3.1.1] - 2026-11-18
 
