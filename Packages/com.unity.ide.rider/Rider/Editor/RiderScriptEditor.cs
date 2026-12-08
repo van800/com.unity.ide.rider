@@ -14,6 +14,9 @@ using OperatingSystemFamily = UnityEngine.OperatingSystemFamily;
 
 namespace Packages.Rider.Editor
 {
+#if UNITY_6000_5_OR_NEWER
+  [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] 
+#endif
   [InitializeOnLoad]
   internal class RiderScriptEditor : IExternalCodeEditor
   {

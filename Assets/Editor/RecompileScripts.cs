@@ -3,6 +3,9 @@ using System.Collections;
 using UnityEditor;
 using UnityEngine.TestTools;
 
+#if UNITY_6000_5_OR_NEWER
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
 public class RecompileScripts : IEditModeTestYieldInstruction
 {
     public RecompileScripts() : this(true)

@@ -54,6 +54,7 @@ namespace Packages.Rider.Editor.Tests
                     "    <IntermediateOutputPath>$(BaseIntermediateOutputPath)</IntermediateOutputPath>",
                     "    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>",
                     "    <UseCommonOutputDirectory>true</UseCommonOutputDirectory>",
+                    "    <SetLinkMetadataAutomatically>false</SetLinkMetadataAutomatically>",
                     "  </PropertyGroup>",
                     "  <Import Project=\"Sdk.props\" Sdk=\"Microsoft.NET.Sdk\" />",
                     "  <PropertyGroup>",
@@ -275,6 +276,9 @@ namespace Packages.Rider.Editor.Tests
         }
 #endif
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] 
+#endif
         class SourceFiles : ProjectGenerationTestBase
         {
             [Test] // RIDER-53082 - Generate csproj without cs files, when there are any assets inside

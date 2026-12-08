@@ -9,6 +9,9 @@ using UnityEditor.Compilation;
 
 namespace Packages.Rider.Editor.Tests
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] 
+#endif
     public class SynchronizerBuilder
     {
         class BuilderError : Exception

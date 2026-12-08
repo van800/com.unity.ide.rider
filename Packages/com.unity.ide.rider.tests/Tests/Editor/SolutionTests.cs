@@ -8,6 +8,9 @@ namespace Packages.Rider.Editor.Tests
 {
     namespace SolutionGeneration
     {
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] 
+#endif
         class Synchronization : ProjectGenerationTestBase
         {
             [Test]
