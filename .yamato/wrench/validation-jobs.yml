@@ -686,7 +686,7 @@ validate_-_ide_rider_-_6000_6_-_win10:
 validate_-_ide_rider_-_6000_7_-_macos13arm:
   name: Validate - ide.rider - 6000.7 - macos13arm
   agent:
-    image: package-ci/macos-13-arm64:v4
+    image: pets-ops/draft:M6bf3a2e4c598-11137256-1
     type: Unity::VM::osx
     flavor: m1.mac
     model: M1
@@ -762,7 +762,7 @@ validate_-_ide_rider_-_6000_7_-_macos13arm:
 validate_-_ide_rider_-_6000_7_-_ubuntu2204:
   name: Validate - ide.rider - 6000.7 - ubuntu2204
   agent:
-    image: package-ci/ubuntu-22.04:v4
+    image: pets-ops/draft:Mac18c71e07a0-11137256-1
     type: Unity::VM
     flavor: b1.large
   commands:
@@ -837,7 +837,7 @@ validate_-_ide_rider_-_6000_7_-_ubuntu2204:
 validate_-_ide_rider_-_6000_7_-_win10:
   name: Validate - ide.rider - 6000.7 - win10
   agent:
-    image: package-ci/win10:v4
+    image: pets-ops/draft:M1cbda7eccd37-11147978-1
     type: Unity::VM
     flavor: b1.large
   commands:
@@ -912,7 +912,7 @@ validate_-_ide_rider_-_6000_7_-_win10:
 validate_-_ide_rider_-_7000_0_-_macos13arm:
   name: Validate - ide.rider - 7000.0 - macos13arm
   agent:
-    image: package-ci/macos-13-arm64:v4
+    image: pets-ops/draft:M6bf3a2e4c598-11137256-1
     type: Unity::VM::osx
     flavor: m1.mac
     model: M1
@@ -988,7 +988,7 @@ validate_-_ide_rider_-_7000_0_-_macos13arm:
 validate_-_ide_rider_-_7000_0_-_ubuntu2204:
   name: Validate - ide.rider - 7000.0 - ubuntu2204
   agent:
-    image: package-ci/ubuntu-22.04:v4
+    image: pets-ops/draft:Mac18c71e07a0-11137256-1
     type: Unity::VM
     flavor: b1.large
   commands:
@@ -1063,7 +1063,7 @@ validate_-_ide_rider_-_7000_0_-_ubuntu2204:
 validate_-_ide_rider_-_7000_0_-_win10:
   name: Validate - ide.rider - 7000.0 - win10
   agent:
-    image: package-ci/win10:v4
+    image: pets-ops/draft:M1cbda7eccd37-11147978-1
     type: Unity::VM
     flavor: b1.large
   commands:
